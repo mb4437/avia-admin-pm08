@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Отчётность — AviaAdmin{% endblock %}
+{% block content %}
+<h1 class="page-title">Статистика бронирований и контроль системы</h1>
+<p class="subtitle">Фильтры применяются на стороне сервера при отправке формы. Агрегация выполняется в MySQL.</p>
+
+<div class="card">
+  <h2 class="card-title">Фильтр данных</h2>
+  <form method="get" class="inline-form">
+    <div><label>Период с</label><input type="date" name="date_from" class="input-field" value="{{ request.args.get('date_from', '') }}"></div>
+    <div><label>по</label><input type="date" name="date_to" class="input-field" value="{{ request.args.get('date_to', '') }}"></div>
+    <div>
+      <label>Авиакомпания</label>
+      <select name="airline_id" class="input-field">
+        <option value="">Все авиакомпании</option>
+        {% for a in airlines %}
+          <option value="{{ a.id }}" {{ 'selected' if request.args.get('airline_id') == a.id|string }}>{{ a.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn-primary">Применить</button>
+      <a href="{{ url_for('admin.reports') }}" class="accent-link">Сбросить</a>
+    </div>
+  </form>
+</div>
+
+<div class="kpi-grid">
+  <div class="card"><span class="subtitle">Бронирований за период</span><div class="kpi-val">{{ total_bookings }}</div></div>
+  <div class="card"><span class="subtitle">Суммарная выручка</span><div class="kpi-val">{{ total_revenue }} ₽</div></div>
+  <div class="card"><span class="subtitle">Активных рейсов</span><div class="kpi-val">{{ active_flights }}</div></div>
+</div>
+
+<div class="card">
+  <h2 class="card-title">Журнал контроля операций администратора (таблица audit_logs)</h2>
+  <table class="data-table">
+    <thead>
+      <tr><th>ID</th><th>Дата и время</th><th>Операция</th><th>Сущность</th><th>Детали</th></tr>
+    </thead>
+    <tbody>
+      {% for log in recent_logs %}
+      <tr>
+        <td>{{ log.id }}</td>
+        <td>{{ log.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+        <td><strong>{{ log.action }}</strong></td>
+        <td>{{ log.entity_type }} #{{ log.entity_id }}</td>
+        <td>{{ log.details }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5">Операций пока не зафиксировано.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

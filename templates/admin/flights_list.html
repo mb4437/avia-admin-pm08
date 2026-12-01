@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Расписание рейсов — AviaAdmin{% endblock %}
+{% block content %}
+<h1 class="page-title">Управление расписанием рейсов</h1>
+<p class="subtitle">Данные загружаются из таблиц MySQL (airlines, flights). Фильтры применяются на стороне сервера.</p>
+
+<div class="card">
+  <h2 class="card-title">Фильтр данных</h2>
+  <form method="get" class="inline-form">
+    <div>
+      <label>Поиск (рейс / маршрут)</label>
+      <input type="text" name="q" class="input-field" value="{{ request.args.get('q', '') }}" placeholder="SU-102 или SVO">
+    </div>
+    <div>
+      <label>Авиакомпания</label>
+      <select name="airline_id" class="input-field">
+        <option value="">Все авиакомпании</option>
+        {% for a in airlines %}
+          <option value="{{ a.id }}" {{ 'selected' if request.args.get('airline_id') == a.id|string }}>{{ a.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>Статус рейса</label>
+      <select name="status" class="input-field">
+        <option value="">Все статусы</option>
+        <option value="scheduled" {{ 'selected' if request.args.get('status') == 'scheduled' }}>Активен</option>
+        <option value="delayed" {{ 'selected' if request.args.get('status') == 'delayed' }}>Задержан</option>
+        <option value="cancelled" {{ 'selected' if request.args.get('status') == 'cancelled' }}>Отменён</option>
+      </select>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn-primary">Применить</button>
+      <a href="{{ url_for('admin.flights_list') }}" class="accent-link">Сбросить</a>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h2 class="card-title">Список рейсов (вывод из БД MySQL)</h2>
+  <table class="data-table">
+    <thead>
+      <tr><th>ID</th><th>Рейс</th><th>Авиакомпания</th><th>Маршрут</th><th>Вылет</th><th>Места</th><th>Статус</th></tr>
+    </thead>
+    <tbody>
+      {% for f in flights %}
+      <tr>
+        <td>{{ f.id }}</td>
+        <td><strong>{{ f.flight_number }}</strong></td>
+        <td>{{ f.airline.name }} ({{ f.airline.iata_code }})</td>
+        <td>{{ f.origin_iata }} → {{ f.dest_iata }}</td>
+        <td>{{ f.departure_at.strftime('%d.%m.%Y %H:%M') }}</td>
+        <td>{{ f.total_seats }}</td>
+        <td>{{ f.status }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7">Рейсы не найдены.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="pagination">
+    {% if pagination.has_prev %}
+      <a href="{{ url_for('admin.flights_list', page=pagination.prev_num) }}" class="accent-link">← Назад</a>
+    {% endif %}
+    <span>Страница {{ pagination.page }} из {{ pagination.pages or 1 }}</span>
+    {% if pagination.has_next %}
+      <a href="{{ url_for('admin.flights_list', page=pagination.next_num) }}" class="accent-link">Далее →</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

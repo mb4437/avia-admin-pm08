@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Авиакомпании — AviaAdmin{% endblock %}
+{% block content %}
+<h1 class="page-title">Справочник авиакомпаний</h1>
+<p class="subtitle">Управление списком авиаперевозчиков в таблице airlines БД MySQL.</p>
+
+<div class="card">
+  <h2 class="card-title">Добавить авиакомпанию</h2>
+  <form method="post" class="inline-form">
+    {{ form.hidden_tag() }}
+    <div><label>IATA</label>{{ form.iata_code(class="input-field", placeholder="SU") }}</div>
+    <div><label>Название</label>{{ form.name(class="input-field", placeholder="Аэрофлот") }}</div>
+    <div><label>Страна</label>{{ form.country(class="input-field", placeholder="Россия") }}</div>
+    <div><button type="submit" class="btn-primary">Добавить</button></div>
+  </form>
+</div>
+
+<div class="card">
+  <h2 class="card-title">Список авиакомпаний</h2>
+  <table class="data-table">
+    <thead>
+      <tr><th>ID</th><th>IATA</th><th>Название</th><th>Страна</th><th>Статус</th></tr>
+    </thead>
+    <tbody>
+      {% for a in airlines %}
+      <tr>
+        <td>{{ a.id }}</td>
+        <td><strong>{{ a.iata_code }}</strong></td>
+        <td>{{ a.name }}</td>
+        <td>{{ a.country }}</td>
+        <td>{{ 'Активна' if a.is_active else 'Неактивна' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5">Записей пока нет.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

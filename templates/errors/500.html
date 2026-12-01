@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}500 — Ошибка сервера{% endblock %}
+{% block content %}
+<div class="card">
+  <h1 class="page-title">Ошибка 500</h1>
+  <p class="subtitle">Внутренняя ошибка сервера. Проверьте подключение к базе данных MySQL.</p>
+  <a href="{{ url_for('admin.flights_list') }}" class="btn-primary">Вернуться в панель</a>
+</div>
+{% endblock %}

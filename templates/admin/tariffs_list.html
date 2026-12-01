@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Тарифы — AviaAdmin{% endblock %}
+{% block content %}
+<h1 class="page-title">Управление тарифами</h1>
+<p class="subtitle">Обновление стоимости билетов и условий провоза багажа с защитой CSRF (Flask-WTF).</p>
+
+<div class="card">
+  <h2 class="card-title">Обновить тариф рейса</h2>
+  <form method="post" class="inline-form">
+    {{ form.hidden_tag() }}
+    <div><label>{{ form.flight_id.label.text }}</label>{{ form.flight_id(class="input-field") }}</div>
+    <div><label>{{ form.cabin_class.label.text }}</label>{{ form.cabin_class(class="input-field") }}</div>
+    <div><label>{{ form.price.label.text }}</label>{{ form.price(class="input-field") }}</div>
+    <div><label>{{ form.baggage_kg.label.text }}</label>{{ form.baggage_kg(class="input-field") }}</div>
+    <div class="form-check">{{ form.is_refundable() }} <label>{{ form.is_refundable.label.text }}</label></div>
+    <div><button type="submit" class="btn-primary">Сохранить</button></div>
+  </form>
+</div>
+
+<div class="card">
+  <h2 class="card-title">Актуальные тарифы (таблица tariffs в MySQL)</h2>
+  <table class="data-table">
+    <thead>
+      <tr><th>ID</th><th>Рейс</th><th>Маршрут</th><th>Класс</th><th>Стоимость</th><th>Багаж</th><th>Возврат</th></tr>
+    </thead>
+    <tbody>
+      {% for t in tariffs %}
+      <tr>
+        <td>{{ t.id }}</td>
+        <td><strong>{{ t.flight.flight_number }}</strong></td>
+        <td>{{ t.flight.origin_iata }} → {{ t.flight.dest_iata }}</td>
+        <td>{{ t.cabin_class }}</td>
+        <td><strong>{{ t.price }} ₽</strong></td>
+        <td>{{ t.baggage_kg }} кг</td>
+        <td>{{ 'Да' if t.is_refundable else 'Нет' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7">Тарифы ещё не добавлены.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

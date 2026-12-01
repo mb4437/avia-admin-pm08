@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Журнал операций — AviaAdmin{% endblock %}
+{% block content %}
+<h1 class="page-title">Журнал операций администратора</h1>
+<p class="subtitle">Полная история операций CREATE, UPDATE и DELETE из таблицы audit_logs.</p>
+
+<div class="card">
+  <table class="data-table">
+    <thead>
+      <tr><th>ID</th><th>Дата и время</th><th>Администратор</th><th>Операция</th><th>Сущность</th><th>Детали</th></tr>
+    </thead>
+    <tbody>
+      {% for log in logs %}
+      <tr>
+        <td>{{ log.id }}</td>
+        <td>{{ log.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+        <td>{{ log.admin.login if log.admin else log.admin_id }}</td>
+        <td><strong>{{ log.action }}</strong></td>
+        <td>{{ log.entity_type }} #{{ log.entity_id }}</td>
+        <td>{{ log.details }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6">Журнал пуст.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
